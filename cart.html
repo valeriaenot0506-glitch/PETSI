@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПЁСиКОТ - Корзина</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-warning { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1rem; border-radius: 12px; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+        .auth-warning p { margin: 0; color: #92400e; }
+        .auth-warning a { background: #f59e0b; color: white; padding: 0.5rem 1rem; border-radius: 30px; text-decoration: none; font-weight: 500; }
+        .delete-btn { background: #ef4444; color: white; border: none; width: 32px; height: 32px; padding: 0; border-radius: 6px; cursor: pointer; margin-left: 10px; display: inline-flex; align-items: center; justify-content: center; }
+        .delete-btn:hover { background: #dc2626; transform: scale(1.05); }
+        .delete-btn img { width: 14px; height: 14px; display: block; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">ПЁСи<span>КОТ</span></a>
+            <nav class="nav-links">
+                <a href="catalog.html"><img src="images/catalog.png" class="icon" alt="Каталог"> Каталог</a>
+                <a href="cart.html" class="cart-link"><img src="images/cart.png" class="icon" alt="Корзина"> <span id="cartCount">0</span></a>
+                <a href="profile.html" id="profileLink"><img src="images/user.png" class="icon" alt="Профиль"> Профиль</a>
+                <a href="admin.html" id="adminLink" style="display:none;" class="admin-link"><img src="images/admin.png" class="icon" alt="Админка"> Админка</a>
+                <a href="login.html" id="loginLink"><img src="images/login.png" class="icon" alt="Вход"> Вход</a>
+                <a href="#" id="logoutBtn" style="display:none;"><img src="images/logout.png" class="icon" alt="Выход"> Выйти</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1>Корзина</h1>
+        <div id="authWarning" class="auth-warning" style="display:none;">
+            <p>Для оформления заказа необходимо авторизоваться</p>
+            <a href="login.html">Войти</a>
+            <a href="register.html" style="background:#94a3b8;">Зарегистрироваться</a>
+        </div>
+        <div class="cart-layout">
+            <div id="cartItems" class="cart-items"></div>
+            <div class="cart-summary">
+                <h3>Итого</h3>
+                <div class="summary-row"><span>Товары:</span><span id="subtotal">0 ₽</span></div>
+                <div class="summary-row"><span>Доставка:</span><span id="deliveryPrice">0 ₽</span></div>
+                <div class="summary-row total"><span>К оплате:</span><span id="total">0 ₽</span></div>
+                <button id="checkoutBtn" class="btn-primary" style="display:block;text-align:center;width:100%;border:none;cursor:pointer;">Оформить заказ</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer"><div class="container"><p>ПЁСиКОТ — интернет-магазин зоотоваров</p></div></footer>
+    <!-- Firebase SDK -->
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCbY2-UqfVaPtl5UeU6lDl4yiCIVHumlXI",
+        authDomain: "petshop-82450.firebaseapp.com",
+        projectId: "petshop-82450",
+        storageBucket: "petshop-82450.firebasestorage.app",
+        messagingSenderId: "915199184769",
+        appId: "1:915199184769:web:ad9dae9f01e0797b29e280"
+    };
+    firebase.initializeApp(firebaseConfig);
+    window.db = firebase.firestore();
+    window.auth = firebase.auth();
+    console.log('✅ Firebase инициализирован');
+</script>
+
+<script src="js/firebase-db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

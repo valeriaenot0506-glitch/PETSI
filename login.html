@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПЁСиКОТ - Вход</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .password-wrapper { position: relative; display: flex; align-items: center; }
+        .password-wrapper input { flex: 1; padding-right: 45px; }
+        .toggle-password { position: absolute; right: 12px; cursor: pointer; font-size: 1.2rem; background: none; border: none; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">ПЁСи<span>КОТ</span></a>
+            <nav class="nav-links">
+                <a href="catalog.html"><img src="images/catalog.png" class="icon" alt="Каталог"> Каталог</a>
+                <a href="cart.html" class="cart-link"><img src="images/cart.png" class="icon" alt="Корзина"> <span id="cartCount">0</span></a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h1 style="text-align:center;">Вход</h1>
+                <div id="errorMsg" style="color:#dc2626; text-align:center; margin-bottom:1rem; display:none; padding:0.5rem; background:#fee2e2; border-radius:12px;"></div>
+                <form id="loginForm">
+                    <div class="form-group"><label>Email</label><input type="email" id="loginEmail" required></div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="loginPassword" required>
+                            <span class="toggle-password" onclick="togglePassword('loginPassword', this)">👁️</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width:100%;">Войти</button>
+                </form>
+                <p style="text-align:center; margin-top:1.5rem;">Нет аккаунта? <a href="register.html">Зарегистрироваться</a></p>
+                <div style="background:#f1f5f9; padding:1rem; border-radius:12px; margin-top:1rem; font-size:0.85rem;">
+                    <strong>📝 Тестовые данные:</strong><br>
+                    👑 Админ: admin@petshop.ru / admin123<br>
+                    👤 Пользователь: user@petshop.ru / user123
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer"><div class="container"><p>ПЁСиКОТ — интернет-магазин зоотоваров</p></div></footer>
+
+  <!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCbY2-UqfVaPtl5UeU6lDl4yiCIVHumlXI",
+        authDomain: "petshop-82450.firebaseapp.com",
+        projectId: "petshop-82450",
+        storageBucket: "petshop-82450.firebasestorage.app",
+        messagingSenderId: "915199184769",
+        appId: "1:915199184769:web:ad9dae9f01e0797b29e280"
+    };
+    firebase.initializeApp(firebaseConfig);
+    window.db = firebase.firestore();
+    window.auth = firebase.auth();
+    console.log('✅ Firebase инициализирован');
+</script>
+
+<script src="js/firebase-db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js"></script>
+    <script>
+        function togglePassword(fieldId, element) {
+            const input = document.getElementById(fieldId);
+            if (input.type === 'password') { input.type = 'text'; element.textContent = '🙈'; }
+            else { input.type = 'password'; element.textContent = '👁️'; }
+        }
+        
+        // Fallback пользователи на случай блокировки Firebase
+        const FALLBACK_USERS = {
+            'admin@petshop.ru': { password: 'admin123', name: 'Администратор', role: 'admin', phone: '+7 (999) 111-22-33', address: 'г. Москва' },
+            'user@petshop.ru': { password: 'user123', name: 'Иван Петров', role: 'user', phone: '+7 (999) 123-45-67', address: 'г. Королёв' }
+        };
+        
+        async function handleLogin(email, password) {
+            try {
+                // Пытаемся войти через Firebase
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                console.log('Firebase вход успешен');
+                
+                const userDoc = await db.collection('users').doc(userCredential.user.uid).get();
+                let userData = userDoc.data();
+                
+                if (!userData) {
+                    const isAdmin = email === 'admin@petshop.ru';
+                    userData = {
+                        email: email,
+                        name: isAdmin ? 'Администратор' : email.split('@')[0],
+                        role: isAdmin ? 'admin' : 'user',
+                        phone: '',
+                        address: '',
+                        createdAt: new Date().toISOString()
+                    };
+                    await db.collection('users').doc(userCredential.user.uid).set(userData);
+                }
+                
+                const safeUser = {
+                    id: userCredential.user.uid,
+                    email: userCredential.user.email,
+                    name: userData.name || '',
+                    role: userData.role || 'user',
+                    phone: userData.phone || '',
+                    address: userData.address || ''
+                };
+                
+                localStorage.setItem('petshop_current_user', JSON.stringify(safeUser));
+                if (typeof updateAuthUI === 'function') updateAuthUI();
+                window.location.href = safeUser.role === 'admin' ? 'admin.html' : 'index.html';
+                return { success: true };
+                
+            } catch (error) {
+                console.error('Firebase ошибка:', error.code);
+                
+                // Если блокировка - используем fallback
+                if (error.code === 'auth/too-many-requests') {
+                    console.log('Используем fallback-логин');
+                    const fallbackUser = FALLBACK_USERS[email];
+                    if (fallbackUser && fallbackUser.password === password) {
+                        const safeUser = {
+                            id: 'local_' + Date.now(),
+                            email: email,
+                            name: fallbackUser.name,
+                            role: fallbackUser.role,
+                            phone: fallbackUser.phone,
+                            address: fallbackUser.address
+                        };
+                        localStorage.setItem('petshop_current_user', JSON.stringify(safeUser));
+                        if (typeof updateAuthUI === 'function') updateAuthUI();
+                        window.location.href = safeUser.role === 'admin' ? 'admin.html' : 'index.html';
+                        return { success: true };
+                    }
+                    return { success: false, error: 'Неверный email или пароль' };
+                }
+                
+                let errorText = 'Ошибка входа';
+                if (error.code === 'auth/user-not-found') errorText = 'Пользователь не найден';
+                else if (error.code === 'auth/wrong-password') errorText = 'Неверный пароль';
+                else if (error.code === 'auth/invalid-credential') errorText = 'Неверный email или пароль';
+                else if (error.code === 'auth/configuration-not-found') errorText = 'Ошибка конфигурации Firebase';
+                else errorText = error.message;
+                
+                return { success: false, error: errorText };
+            }
+        }
+        
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const result = await handleLogin(email, password);
+            if (!result.success) {
+                const errorDiv = document.getElementById('errorMsg');
+                errorDiv.textContent = result.error;
+                errorDiv.style.display = 'block';
+            }
+        });
+        
+        updateCartCount();
+    </script>
+</body>
+</html>

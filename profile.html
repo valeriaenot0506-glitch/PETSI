@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПЁСиКОТ - Личный кабинет</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .order-card { background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .order-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 2px solid #dcfce7; }
+        .order-status { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .status-new { background: #fef3c7; color: #d97706; }
+        .status-paid { background: #dbeafe; color: #2563eb; }
+        .status-shipped { background: #dcfce7; color: #15803d; }
+        .status-completed { background: #dcfce7; color: #15803d; }
+        .status-cancelled { background: #fee2e2; color: #dc2626; }
+        .order-item { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #f1f5f9; }
+        .order-total { text-align: right; font-weight: bold; font-size: 1.1rem; margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid #e2e8f0; color: #15803d; }
+        .order-actions { display: flex; gap: 0.8rem; margin-top: 1rem; justify-content: flex-end; }
+        .repeat-order-btn { background: #15803d; color: white; border: none; padding: 0.5rem 1rem; border-radius: 30px; cursor: pointer; }
+        .delete-order-btn { background: #ef4444; color: white; border: none; padding: 0.5rem 1rem; border-radius: 30px; cursor: pointer; }
+        .profile-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; }
+        .profile-sidebar { background: white; border-radius: 24px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); height: fit-content; }
+        .profile-avatar { text-align: center; font-size: 4rem; margin-bottom: 1rem; }
+        .profile-info p { margin: 0.5rem 0; padding: 0.5rem; border-bottom: 1px solid #e2e8f0; }
+        .profile-info strong { color: #475569; width: 100px; display: inline-block; }
+        .orders-list { background: white; border-radius: 24px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        @media (max-width: 768px) { .profile-layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">ПЁСи<span>КОТ</span></a>
+            <div class="search-bar"><input type="text" id="searchInput" placeholder="Поиск товаров..."><button id="searchBtn"><img src="images/search.png" class="icon-btn" alt="Найти"></button></div>
+            <nav class="nav-links">
+                <a href="catalog.html"><img src="images/catalog.png" class="icon" alt="Каталог"> Каталог</a>
+                <a href="cart.html" class="cart-link"><img src="images/cart.png" class="icon" alt="Корзина"> <span id="cartCount">0</span></a>
+                <a href="profile.html" id="profileLink"><img src="images/user.png" class="icon" alt="Профиль"> Профиль</a>
+                <a href="admin.html" id="adminLink" style="display:none;" class="admin-link"><img src="images/admin.png" class="icon" alt="Админка"> Админка</a>
+                <a href="login.html" id="loginLink"><img src="images/login.png" class="icon" alt="Вход"> Вход</a>
+                <a href="#" id="logoutBtn" style="display:none;"><img src="images/logout.png" class="icon" alt="Выход"> Выйти</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="notLoggedIn" style="display:none; text-align:center; padding:3rem;"><h2>🔒 Требуется авторизация</h2><p>Пожалуйста, <a href="login.html">войдите</a> или <a href="register.html">зарегистрируйтесь</a></p></div>
+        <div id="profileContent" style="display:none;">
+            <h1>👤 Личный кабинет</h1>
+            <div class="profile-layout">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar">🐾</div>
+                    <div class="profile-info">
+                        <h3 id="userNameDisplay"></h3>
+                        <p><strong>Email:</strong> <span id="userEmailDisplay"></span></p>
+                        <p><strong>Телефон:</strong> <span id="userPhone"></span></p>
+                        <p><strong>Адрес:</strong> <span id="userAddress"></span></p>
+                        <p><strong>Роль:</strong> <span id="userRole"></span></p>
+                    </div>
+                </div>
+                <div class="orders-list"><h2>📦 Мои заказы</h2><div id="ordersHistory"></div></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer"><div class="container"><p>ПЁСиКОТ — интернет-магазин зоотоваров</p></div></footer>
+
+   <!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCbY2-UqfVaPtl5UeU6lDl4yiCIVHumlXI",
+        authDomain: "petshop-82450.firebaseapp.com",
+        projectId: "petshop-82450",
+        storageBucket: "petshop-82450.firebasestorage.app",
+        messagingSenderId: "915199184769",
+        appId: "1:915199184769:web:ad9dae9f01e0797b29e280"
+    };
+    firebase.initializeApp(firebaseConfig);
+    window.db = firebase.firestore();
+    window.auth = firebase.auth();
+    console.log('✅ Firebase инициализирован');
+</script>
+
+<script src="js/firebase-db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js"></script>
+    <script>
+        let currentUser = null;
+        let isAdminUser = false;
+        
+        async function loadProfile() {
+            currentUser = await getCurrentUser();
+            if (!currentUser) { document.getElementById('notLoggedIn').style.display = 'block'; document.getElementById('profileContent').style.display = 'none'; return; }
+            isAdminUser = currentUser.role === 'admin';
+            document.getElementById('notLoggedIn').style.display = 'none';
+            document.getElementById('profileContent').style.display = 'block';
+            document.getElementById('userNameDisplay').textContent = currentUser.name || 'Пользователь';
+            document.getElementById('userEmailDisplay').textContent = currentUser.email;
+            document.getElementById('userPhone').textContent = currentUser.phone || 'Не указан';
+            document.getElementById('userAddress').textContent = currentUser.address || 'Не указан';
+            document.getElementById('userRole').innerHTML = currentUser.role === 'admin' ? '👑 Администратор' : '👤 Пользователь';
+            await renderOrdersHistory();
+        }
+        
+        function getStatusText(status) { return { 'new': 'Новый', 'paid': 'Оплачен', 'shipped': 'В доставке', 'completed': 'Выполнен', 'cancelled': 'Отменён' }[status] || 'Новый'; }
+        function getStatusClass(status) { return `status-${status}`; }
+        
+        async function renderOrdersHistory() {
+            const orders = await getOrders(currentUser.id);
+            const container = document.getElementById('ordersHistory');
+            if (orders.length === 0) { container.innerHTML = '<p style="text-align:center;padding:2rem;">У вас пока нет заказов</p>'; return; }
+            let html = '';
+            for (const order of orders) {
+                let itemsHtml = '';
+                for (const item of order.items) itemsHtml += `<div class="order-item"><span>${item.name} x${item.quantity}</span><span>${(item.price * item.quantity).toLocaleString()} ₽</span></div>`;
+                html += `<div class="order-card"><div class="order-header"><div><strong>Заказ #${order.id.slice(-6)}</strong> от ${new Date(order.createdAt).toLocaleString()}</div><div class="order-status ${getStatusClass(order.status)}">${getStatusText(order.status)}</div></div>`;
+                html += `<div class="order-items">${itemsHtml}</div><div class="order-total">Итого: ${(order.total || 0).toLocaleString()} ₽</div>`;
+                if (order.status !== 'cancelled' && order.status !== 'completed') html += `<div class="order-actions"><button class="repeat-order-btn" onclick="repeatOrder('${order.id}')">🔄 Повторить заказ</button></div>`;
+                html += `</div>`;
+            }
+            container.innerHTML = html;
+        }
+        
+        async function repeatOrder(orderId) {
+            const orders = await getOrders(currentUser.id);
+            const order = orders.find(o => o.id === orderId);
+            if (order && order.items) {
+                for (const item of order.items) await addToCart(item.productId, item.quantity);
+                alert('Товары добавлены в корзину!');
+                window.location.href = 'cart.html';
+            }
+        }
+        
+        document.getElementById('searchBtn')?.addEventListener('click', () => { const val = document.getElementById('searchInput').value; if (val) window.location.href = `catalog.html?search=${encodeURIComponent(val)}`; });
+        loadProfile();
+    </script>
+</body>
+</html>

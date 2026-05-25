@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПЁСиКОТ - Регистрация</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .password-wrapper { position: relative; display: flex; align-items: center; }
+        .password-wrapper input { flex: 1; padding-right: 45px; }
+        .toggle-password { position: absolute; right: 12px; cursor: pointer; font-size: 1.2rem; background: none; border: none; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">ПЁСи<span>КОТ</span></a>
+            <nav class="nav-links">
+                <a href="catalog.html"><img src="images/catalog.png" class="icon" alt="Каталог"> Каталог</a>
+                <a href="cart.html" class="cart-link"><img src="images/cart.png" class="icon" alt="Корзина"> <span id="cartCount">0</span></a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h1 style="text-align:center;">Регистрация</h1>
+                <div id="errorMsg" style="color:#dc2626; text-align:center; margin-bottom:1rem; display:none; padding:0.5rem; background:#fee2e2; border-radius:12px;"></div>
+                <div id="successMsg" style="color:#15803d; text-align:center; margin-bottom:1rem; display:none; padding:0.5rem; background:#dcfce7; border-radius:12px;"></div>
+                <form id="registerForm">
+                    <div class="form-group"><label>Имя *</label><input type="text" id="regName" required></div>
+                    <div class="form-group"><label>Email *</label><input type="email" id="regEmail" required></div>
+                    <div class="form-group"><label>Телефон</label><input type="tel" id="regPhone"></div>
+                    <div class="form-group"><label>Адрес доставки</label><input type="text" id="regAddress"></div>
+                    <div class="form-group">
+                        <label>Пароль *</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="regPassword" required>
+                            <span class="toggle-password" onclick="togglePassword('regPassword', this)">👁️</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Подтверждение пароля *</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="regPasswordConfirm" required>
+                            <span class="toggle-password" onclick="togglePassword('regPasswordConfirm', this)">👁️</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width:100%;">Зарегистрироваться</button>
+                </form>
+                <p style="text-align:center; margin-top:1.5rem;">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer"><div class="container"><p>ПЁСиКОТ — интернет-магазин зоотоваров</p></div></footer>
+
+    <!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCbY2-UqfVaPtl5UeU6lDl4yiCIVHumlXI",
+        authDomain: "petshop-82450.firebaseapp.com",
+        projectId: "petshop-82450",
+        storageBucket: "petshop-82450.firebasestorage.app",
+        messagingSenderId: "915199184769",
+        appId: "1:915199184769:web:ad9dae9f01e0797b29e280"
+    };
+    firebase.initializeApp(firebaseConfig);
+    window.db = firebase.firestore();
+    window.auth = firebase.auth();
+    console.log('✅ Firebase инициализирован');
+</script>
+
+<script src="js/firebase-db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js"></script>
+    <script>
+        function togglePassword(fieldId, element) {
+            const input = document.getElementById(fieldId);
+            if (input.type === 'password') { input.type = 'text'; element.textContent = '🙈'; }
+            else { input.type = 'password'; element.textContent = '👁️'; }
+        }
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const phone = document.getElementById('regPhone').value;
+            const address = document.getElementById('regAddress').value;
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regPasswordConfirm').value;
+            if (password !== confirm) { document.getElementById('errorMsg').textContent = 'Пароли не совпадают'; document.getElementById('errorMsg').style.display = 'block'; return; }
+            if (password.length < 6) { document.getElementById('errorMsg').textContent = 'Пароль должен быть не менее 6 символов'; document.getElementById('errorMsg').style.display = 'block'; return; }
+            const result = await register(name, email, password, phone, address);
+            if (result.success) {
+                document.getElementById('successMsg').textContent = 'Регистрация успешна! Перенаправляем...';
+                document.getElementById('successMsg').style.display = 'block';
+                setTimeout(() => window.location.href = 'index.html', 2000);
+            } else { document.getElementById('errorMsg').textContent = result.error; document.getElementById('errorMsg').style.display = 'block'; }
+        });
+        updateCartCount();
+    </script>
+</body>
+</html>
